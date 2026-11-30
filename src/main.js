@@ -59,6 +59,9 @@ import { withBase } from "@/utils/basePath"
 /***** Debug mode *****/
 import { installDebug } from "@/debug"
 
+/***** Telemetry *****/
+import { installTelemetry } from "@/telemetry"
+
 async function loadConfig() {
 	const response = await fetch(withBase('config/config.json'))
 	if (!response.ok) {
@@ -107,6 +110,9 @@ loadConfig().then(async (config) => {
 
 	// Debug mode (trace and panel sections)
 	installDebug({ router, api })
+
+	// Telemetry (inert without a TELEMETRY collector in config.json)
+	installTelemetry({ router, api, config })
 
 	// Plugin API
 	const pluginApi = createPluginApi({
