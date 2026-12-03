@@ -110,6 +110,54 @@ describe("lazy telemetry module", () => {
 		expect(telemetry.activePageContext()).toBeUndefined()
 	})
 
+	it("records each action as a zero-length child of the open page", () => {
+		const { exporter, telemetry } = startInMemory()
+		const [t1, t2, t3, t4] = pastTimes(4)
+
+		telemetry.beginPage("/inventory/assets", t1)
+		telemetry.recordAction({ type: "search", result: "success", target: "datatable" }, t2)
+		telemetry.recordAction({ type: "dashboard_save", result: "error", target: undefined }, t3)
+		telemetry.endPage(t4)
+
+		const [search, save, page] = exporter.getFinishedSpans()
+		expect([search.name, save.name, page.name]).toEqual(["ocs.action", "ocs.action", "page_view"])
+		for (const action of [search, save]) {
+			expect(action.kind).toBe(SpanKind.INTERNAL)
+			expect(action.spanContext().traceId).toBe(page.spanContext().traceId)
+			expect(action.parentSpanContext.spanId).toBe(page.spanContext().spanId)
+			expect(action.duration).toEqual([0, 0])
+			expect(action.endTime).toEqual(action.startTime)
+			expect(action.events).toEqual([])
+		}
+		expect(search.attributes).toEqual({
+			"ocs.action.type": "search",
+			"ocs.action.result": "success",
+			"ocs.action.target": "datatable",
+			"session.id": SESSION_ID,
+			"ocs.page.route": "/inventory/assets",
+		})
+		expect(save.attributes).toEqual({
+			"ocs.action.type": "dashboard_save",
+			"ocs.action.result": "error",
+			"session.id": SESSION_ID,
+			"ocs.page.route": "/inventory/assets",
+		})
+		expect(page.attributes).toEqual({ "session.id": SESSION_ID, "ocs.page.route": "/inventory/assets" })
+	})
+
+	it("records no action without an open page", () => {
+		const { exporter, telemetry } = startInMemory()
+		const [t1, t2, t3, t4] = pastTimes(4)
+		const action = { type: "detail_reload", result: "success", target: undefined }
+
+		telemetry.recordAction(action, t1)
+		telemetry.beginPage("/dashboard", t2)
+		telemetry.endPage(t3)
+		telemetry.recordAction(action, t4)
+
+		expect(exporter.getFinishedSpans().map((span) => span.name)).toEqual(["page_view"])
+	})
+
 	it("registers no global provider", () => {
 		const { telemetry } = startInMemory()
 		telemetry.beginPage("/dashboard", pastTimes(1)[0])

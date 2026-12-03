@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { installTelemetry, readCollector, setupTelemetry } from "./index"
+import { installTelemetry, modalTelemetry, readCollector, setupTelemetry, trackAction } from "./index"
 
 const ENDPOINT = "http://localhost:4318/v1/traces"
 const COLLECTOR = { endpoint: ENDPOINT, instance: "dev" }
@@ -32,7 +32,7 @@ function createTab({ settings = ON, draw = 0, token = "token", loadSdk } = {}) {
 	const listeners = {}
 	const clock = { time: 0 }
 	const storage = { token }
-	const sdk = { beginPage: vi.fn(), endPage: vi.fn(), flush: vi.fn() }
+	const sdk = { beginPage: vi.fn(), endPage: vi.fn(), flush: vi.fn(), recordAction: vi.fn() }
 	const otel = { start: vi.fn(() => sdk) }
 	const deps = {
 		router: { afterEach: (hook) => hooks.push(hook) },
@@ -72,6 +72,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks()
 	vi.unstubAllGlobals()
+	vi.unstubAllEnvs()
 })
 
 describe("readCollector", () => {
@@ -362,5 +363,167 @@ describe("page views", () => {
 
 		expect(error).toHaveBeenCalledTimes(2)
 		expect(error).toHaveBeenCalledWith("Telemetry:", expect.any(Error))
+	})
+})
+
+describe("actions", () => {
+	it("records a valid one under the open page, with the page clock", async () => {
+		const tab = createTab()
+		await tab.navigate(ASSETS, { at: 0 })
+		tab.clock.time = 12
+
+		trackAction("search", { target: "datatable" })
+		trackAction("export_csv", { target: "all", result: "error" })
+		trackAction("detail_reload")
+
+		expect(tab.sdk.recordAction.mock.calls).toEqual([
+			[{ type: "search", result: "success", target: "datatable" }, 12],
+			[{ type: "export_csv", result: "error", target: "all" }, 12],
+			[{ type: "detail_reload", result: "success", target: undefined }, 12],
+		])
+		expect(warn).not.toHaveBeenCalled()
+	})
+
+	it("passes on nothing but the type, result and target", async () => {
+		const tab = createTab()
+		await tab.navigate(ASSETS)
+
+		trackAction("search", { target: "datatable", search: "secret-test", id: 42 })
+
+		expect(tab.sdk.recordAction).toHaveBeenCalledExactlyOnceWith(
+			{ type: "search", result: "success", target: "datatable" },
+			expect.any(Number)
+		)
+	})
+
+	it("drops them before login, without loading the module", async () => {
+		const tab = createTab({ token: null })
+		await tab.navigate(DASHBOARD)
+
+		trackAction("dashboard_customize")
+
+		expect(tab.deps.loadSdk).not.toHaveBeenCalled()
+		expect(tab.sdk.recordAction).not.toHaveBeenCalled()
+	})
+
+	it("drops them while the settings are read", async () => {
+		const settings = deferred()
+		const tab = createTab({ settings: () => settings.promise })
+		await tab.navigate(DASHBOARD)
+
+		trackAction("dashboard_customize")
+		settings.resolve(ON)
+		await tick()
+
+		expect(tab.sdk.beginPage).toHaveBeenCalledOnce()
+		expect(tab.sdk.recordAction).not.toHaveBeenCalled()
+	})
+
+	it.each([
+		["switched off", { settings: { enabled: false, sample_rate: 100 } }],
+		["not sampled", { settings: { enabled: true, sample_rate: 50 }, draw: 0.5 }],
+	])("drops them when the session is %s, without loading the module", async (_, options) => {
+		const tab = createTab(options)
+		await tab.navigate(DASHBOARD)
+
+		trackAction("dashboard_customize")
+
+		expect(tab.deps.loadSdk).not.toHaveBeenCalled()
+		expect(tab.sdk.recordAction).not.toHaveBeenCalled()
+	})
+
+	it("drops them on the login page", async () => {
+		const tab = createTab()
+		await tab.navigate(DASHBOARD)
+		await tab.navigate(LOGIN)
+
+		trackAction("dashboard_customize")
+		expect(tab.sdk.recordAction).not.toHaveBeenCalled()
+
+		await tab.navigate(DASHBOARD)
+		trackAction("dashboard_customize")
+		expect(tab.sdk.recordAction).toHaveBeenCalledOnce()
+	})
+
+	it.each([
+		["an unknown type", "delete_all", {}],
+		["an inherited key as type", "constructor", {}],
+		["an unknown target", "search", { target: "x" }],
+		["a search term as target", "search", { target: "secret-test" }],
+		["a missing target", "export_csv", {}],
+		["a target on a type that takes none", "detail_reload", { target: "rule" }],
+		["a modal outside the contract", "modal_open", { target: "column_layout" }],
+		["a bad result", "dashboard_save", { result: "maybe" }],
+	])("drops %s with a warning", async (_, type, options) => {
+		const tab = createTab()
+		await tab.navigate(DASHBOARD)
+
+		trackAction(type, options)
+
+		expect(tab.sdk.recordAction).not.toHaveBeenCalled()
+		expect(warn).toHaveBeenCalledOnce()
+		expect(warn.mock.calls[0][0]).toMatch(/^Telemetry: /)
+	})
+
+	it("warns in development builds only", async () => {
+		vi.stubEnv("DEV", false)
+		const tab = createTab()
+		await tab.navigate(DASHBOARD)
+
+		trackAction("delete_all")
+
+		expect(tab.sdk.recordAction).not.toHaveBeenCalled()
+		expect(warn).not.toHaveBeenCalled()
+	})
+
+	it("never throws", async () => {
+		const tab = createTab()
+		await tab.navigate(DASHBOARD)
+		tab.sdk.recordAction.mockImplementation(() => {
+			throw new Error("broken")
+		})
+
+		expect(() => trackAction("dashboard_customize")).not.toThrow()
+		expect(() => trackAction("search", null)).not.toThrow()
+		expect(error).toHaveBeenCalledExactlyOnceWith("Telemetry:", expect.any(Error))
+	})
+})
+
+describe("modalTelemetry", () => {
+	it("counts an open and every user cancel", async () => {
+		const tab = createTab()
+		await tab.navigate(DASHBOARD)
+		const { onShown, onHide } = modalTelemetry("rule")
+
+		onShown({ trigger: null })
+		for (const trigger of ["cancel", "close", "esc", "backdrop"]) onHide({ trigger })
+
+		expect(tab.sdk.recordAction.mock.calls.map(([action]) => action)).toEqual([
+			{ type: "modal_open", result: "success", target: "rule" },
+			...Array(4).fill({ type: "modal_cancel", result: "success", target: "rule" }),
+		])
+	})
+
+	it("ignores a hide by ok or by code", async () => {
+		const tab = createTab()
+		await tab.navigate(DASHBOARD)
+		const { onHide } = modalTelemetry("rule")
+
+		for (const event of [{ trigger: "ok" }, { trigger: "" }, { trigger: null }, undefined]) onHide(event)
+
+		expect(tab.sdk.recordAction).not.toHaveBeenCalled()
+		expect(error).not.toHaveBeenCalled()
+	})
+
+	it("drops a modal outside the contract", async () => {
+		const tab = createTab()
+		await tab.navigate(DASHBOARD)
+		const { onShown, onHide } = modalTelemetry("column_layout")
+
+		onShown()
+		onHide({ trigger: "close" })
+
+		expect(tab.sdk.recordAction).not.toHaveBeenCalled()
+		expect(warn).toHaveBeenCalledTimes(2)
 	})
 })

@@ -45,7 +45,7 @@
 												:title="$t('generic.reload')"
 												:aria-label="$t('generic.reload')"
 												class="btn datatable-btn"
-												@click="reloadInventory"
+												@click="reloadFromToolbar()"
 											>
 												<font-awesome-icon
 													:icon="['fas', 'arrows-rotate']"
@@ -93,7 +93,7 @@
 												? $t('category.'+category.name)
 												: category.name"
 											title-item-class="ocs-menu-tab"
-											@click="scrollToTop()"
+											@click="onTabClick()"
 										>
 											<div v-if="category.id == 1">
 												<section class="detail-section">
@@ -231,7 +231,7 @@
 											v-if="category.id === 1"
 											:title="$t('compliance.title')"
 											title-item-class="ocs-menu-tab"
-											@click="scrollToTop()"
+											@click="onTabClick()"
 										>
 											<ComplianceDetail :asset-id="device.id" />
 										</b-tab>
@@ -240,7 +240,7 @@
 											:title="$t('security.tab_title')"
 											title-item-class="ocs-menu-tab"
 											lazy
-											@click="scrollToTop()"
+											@click="onTabClick()"
 										>
 											<AssetVulnerabilities
 												:asset-id="device.id"
@@ -295,6 +295,7 @@
 </template>
 
 <script>
+import { trackAction } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -423,9 +424,11 @@ export default {
 
 				this.errormsg = null
 				this.errored = false
+				return true
 			} catch (e) {
 				this.errormsg = (e.response?.data?.error) ? e.response.data.error : e.message
 				this.errored = true
+				return false
 			}
 		},
 
@@ -455,9 +458,11 @@ export default {
 
 				this.errormsg = null
 				this.errored = false
+				return true
 			} catch (e) {
 				this.errormsg = (e.response?.data?.error) ? e.response.data.error : e.message
 				this.errored = true
+				return false
 			} finally {
 				this.loading = false
 			}
@@ -500,12 +505,23 @@ export default {
 			const currentTab = this.activetab
 			this.loading = true
 
-			await this.getInventoryBase()
-			await this.getCategories()
+			const base = await this.getInventoryBase()
+			const categories = await this.getCategories()
 
 			this.$nextTick(() => {
 				this.activetab = currentTab
 			})
+			return base && categories
+		},
+
+		async reloadFromToolbar() {
+			const reloaded = await this.reloadInventory()
+			trackAction("detail_reload", { result: reloaded ? "success" : "error" })
+		},
+
+		onTabClick() {
+			this.scrollToTop()
+			trackAction("detail_tab_open")
 		},
 
 		endReloadDeployment() {

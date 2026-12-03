@@ -8,6 +8,28 @@ const LOADING = "loading"
 const ACTIVE = "active"
 const OFF = "off"
 
+// closed lists of the telemetry signals contract 1.1.0, each action type with the targets it takes
+const MODALS = ["rule"]
+const ACTION_TARGETS = {
+	search: ["datatable", "multisearch"],
+	export_csv: ["selection", "page", "all"],
+	modal_open: MODALS,
+	modal_cancel: MODALS,
+	dashboard_customize: [],
+	dashboard_add_chart: [],
+	dashboard_save: [],
+	dashboard_customize_cancel: [],
+	dashboard_layout_save: ["create", "edit"],
+	dashboard_layout_delete: [],
+	detail_reload: [],
+	detail_tab_open: [],
+}
+const RESULTS = ["success", "error"]
+const CANCEL_TRIGGERS = ["cancel", "close", "esc", "backdrop"]
+
+// replaced by setupTelemetry, actions are dropped until a collector is configured
+let recordAction = () => {}
+
 export function installTelemetry({ router, api, config }) {
 	try {
 		const collector = readCollector(config)
@@ -24,6 +46,30 @@ export function installTelemetry({ router, api, config }) {
 		})
 	} catch (e) {
 		console.error("Telemetry:", e)
+	}
+}
+
+export function trackAction(type, options = {}) {
+	guard(() => {
+		const { result = "success", target } = options ?? {}
+		if (!isValidAction(type, result, target)) {
+			if (import.meta.env.DEV) {
+				console.warn("Telemetry: action dropped, not in the signals contract:", type, target, result)
+			}
+			return
+		}
+		recordAction({ type, result, target })
+	})
+}
+
+// bound as @shown and @hide on a <b-modal>, a hide by code or by ok is not a cancel
+export function modalTelemetry(name) {
+	return {
+		onShown: () => trackAction("modal_open", { target: name }),
+		onHide: (event) =>
+			guard(() => {
+				if (CANCEL_TRIGGERS.includes(event?.trigger)) trackAction("modal_cancel", { target: name })
+			}),
 	}
 }
 
@@ -124,8 +170,14 @@ export function setupTelemetry({ router, collector, window, crypto, random, fetc
 		sdk.flush()
 	}
 
+	function onAction(action) {
+		if (state !== ACTIVE || !current) return
+		sdk.recordAction(action, now())
+	}
+
 	router.afterEach((to, from, failure) => guard(() => onNavigation(to, from, failure)))
 	window.addEventListener("pagehide", () => guard(onPageHide))
+	recordAction = onAction
 }
 
 function guard(listener) {
@@ -134,6 +186,12 @@ function guard(listener) {
 	} catch (e) {
 		console.error("Telemetry:", e)
 	}
+}
+
+function isValidAction(type, result, target) {
+	const targets = ACTION_TARGETS[type]
+	if (!Array.isArray(targets) || !RESULTS.includes(result)) return false
+	return targets.length ? targets.includes(target) : target === undefined
 }
 
 function isEnabled(settings) {

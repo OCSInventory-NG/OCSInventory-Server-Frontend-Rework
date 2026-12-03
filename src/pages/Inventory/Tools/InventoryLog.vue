@@ -56,6 +56,7 @@
 </template>
 
 <script>
+import { trackAction } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -212,6 +213,7 @@ export default {
 			link.click()
 			link.remove()
 			URL.revokeObjectURL(url)
+			trackAction("export_csv", { target: scope })
 		},
 
 		buildCsvFromRows(rows) {
@@ -248,6 +250,7 @@ export default {
 			} catch (e) {
 				this.errormsg = (e.response?.data?.error) ? e.response.data.error : e.message
 				this.errored = true
+				trackAction("export_csv", { target: "all", result: "error" })
 			}
 		},
 	}

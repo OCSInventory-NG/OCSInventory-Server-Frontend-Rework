@@ -52,6 +52,7 @@
 </template>
 
 <script>
+import { trackAction } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -168,6 +169,7 @@ export default {
 			link.click()
 			link.remove()
 			URL.revokeObjectURL(url)
+			trackAction("export_csv", { target: scope })
 		},
 
 		buildCsvFromRows(rows) {
@@ -194,12 +196,17 @@ export default {
 				search: filter,
 			}
 
-			const data = await this.$api.generic.get("extensions/", params)
+			try {
+				const data = await this.$api.generic.get("extensions/", params)
 
-			const results = data.results || data
-			allRows.push(...results)
+				const results = data.results || data
+				allRows.push(...results)
 
-			this.handleExport({ scope: 'all', rows: allRows })
+				this.handleExport({ scope: 'all', rows: allRows })
+			} catch (e) {
+				trackAction("export_csv", { target: "all", result: "error" })
+				throw e
+			}
 		}
 	}
 }

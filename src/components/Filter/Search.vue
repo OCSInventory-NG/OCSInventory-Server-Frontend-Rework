@@ -226,11 +226,12 @@ export default {
 		onSubmit(event) {
 			event.preventDefault()
 			localStorage.setItem("multisearch", JSON.stringify(this.datavalues))
+			// the origin tells a user's search from the other reloads
 			this.$emit("reloadDatatable", {
 				search_data: this.datavalues,
 				grouped: this.grouped,
 				ungroup: !this.grouped
-			})
+			}, "submit")
 		},
 
 		// a criterion reports its changes, applied here to search_data

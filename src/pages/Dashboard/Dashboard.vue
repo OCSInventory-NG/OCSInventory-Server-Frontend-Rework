@@ -100,7 +100,7 @@
 									/>
 									<button
 										class="btn datatable-btn"
-										@click="reloadDashboard()"
+										@click="cancelCustomize()"
 									>
 										<font-awesome-icon
 											:icon="['fas', 'xmark']"
@@ -112,7 +112,7 @@
 								<button
 									v-else-if="cansave || canadd"
 									class="btn datatable-btn"
-									@click="edit = true"
+									@click="customize()"
 								>
 									<font-awesome-icon
 										:icon="['fas', 'sliders']"
@@ -382,6 +382,7 @@
 </template>
 
 <script>
+import { trackAction } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -634,6 +635,7 @@ export default {
 			} finally {
 				this.loadingsave = false
 			}
+			trackAction("dashboard_save", { result: this.errored ? "error" : "success" })
 		},
 
 		openForm(edit) {
@@ -690,6 +692,10 @@ export default {
 			} finally {
 				this.loadingform = false
 			}
+			trackAction("dashboard_layout_save", {
+				target: this.editingid ? "edit" : "create",
+				result: this.formerror ? "error" : "success",
+			})
 		},
 
 		openDelete() {
@@ -700,6 +706,7 @@ export default {
 
 		async onDelete() {
 			this.loadingdelete = true
+			let result = "success"
 			try {
 				await this.$api.generic.delete(`dashboard/layout/${this.activedashboard.id}/`)
 				this.deletemodal = false
@@ -708,15 +715,27 @@ export default {
 			} catch (e) {
 				this.deleteerrormsg = this._apiError(e)
 				this.deleteerror = true
+				result = "error"
 			} finally {
 				this.loadingdelete = false
 			}
+			trackAction("dashboard_layout_delete", { result })
 		},
 
 		onActiveLayoutChanged() {
 			this.loadingchart = true
 			localStorage.setItem('active_layout', this.activeLayout)
 			this.loadingchart = false
+		},
+
+		customize() {
+			this.edit = true
+			trackAction("dashboard_customize")
+		},
+
+		async cancelCustomize() {
+			await this.reloadDashboard()
+			trackAction("dashboard_customize_cancel", { result: this.errored ? "error" : "success" })
 		},
 
 		// also the way out of the customization, the charts come back as saved
@@ -757,6 +776,7 @@ export default {
 			)
 
 			this.addchartid = null
+			trackAction("dashboard_add_chart")
 		},
 
 		// a dashboard without author, or an account not loaded, belongs to nobody

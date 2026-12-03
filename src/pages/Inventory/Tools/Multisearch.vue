@@ -89,6 +89,7 @@
 </template>
 
 <script>
+import { trackAction } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -341,7 +342,7 @@ export default {
 			this.noresult = this.rowdata.length === 0 ? this.$t("search.no_result") : null
 		},
 
-		async reloadDatatable(search) {
+		async reloadDatatable(search, origin) {
 			this.isbusy = true
 			this.loading = true
 			this.rowsearch = search ?? (this.rowsearch?.search_data ? this.rowsearch : this.getDefaultSearch())
@@ -361,6 +362,10 @@ export default {
 			} finally {
 				this.isbusy = false
 				this.loading = false
+			}
+
+			if (origin === "submit") {
+				trackAction("search", { target: "multisearch", result: this.errored ? "error" : "success" })
 			}
 		},
 

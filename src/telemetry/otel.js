@@ -32,11 +32,24 @@ export function start({ endpoint, instance, sessionId, spanProcessor }) {
 		previousRoute = route
 	}
 
+	const activePageContext = () => (page ? trace.setSpan(ROOT_CONTEXT, page) : undefined)
+
+	// a zero-length child of the open page, counted by Tempo where a span event would not be
+	function recordAction({ type, result, target }, time) {
+		if (!page) return
+		const attributes = { "ocs.action.type": type, "ocs.action.result": result }
+		if (target) attributes["ocs.action.target"] = target
+		attributes["session.id"] = page.attributes["session.id"]
+		attributes["ocs.page.route"] = page.attributes["ocs.page.route"]
+		tracer.startSpan("ocs.action", { startTime: time, attributes }, activePageContext()).end(time)
+	}
+
 	return {
 		beginPage,
 		endPage,
+		recordAction,
 		// export failures stay silent, the collector may be down
 		flush: () => provider.forceFlush().catch(() => {}),
-		activePageContext: () => (page ? trace.setSpan(ROOT_CONTEXT, page) : undefined),
+		activePageContext,
 	}
 }

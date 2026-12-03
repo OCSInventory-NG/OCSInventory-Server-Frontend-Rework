@@ -703,6 +703,7 @@
 </template>
 
 <script>
+import { trackAction } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 // "draggable" would resolve to the rules table of components/Draggable
 import VueDraggable from "vuedraggable"
@@ -806,6 +807,7 @@ export default {
 			fields: [],
 			// Search parameter
 			filter: null,
+			searchTimer: null,
 			// Select row parameter
 			selectMode: 'multi',
 			selected: [],
@@ -980,6 +982,11 @@ export default {
 			if (this.serverSide) {
 				this.emitQueryChangeDebounced()
 			}
+			// a search is counted once the term has settled, the term itself is never sent
+			clearTimeout(this.searchTimer)
+			this.searchTimer = setTimeout(() => {
+				if (this.filter) trackAction("search", { target: "datatable" })
+			}, 400)
 		},
 		sortByLocal() {
 			if (this.serverSide) {
@@ -1087,6 +1094,7 @@ export default {
 	},
 	beforeUnmount() {
 		this.teardownStickyHeader()
+		clearTimeout(this.searchTimer)
 	},
 	methods: {
 		// Build the columns from rowheader, keeping the user's show/hide choices

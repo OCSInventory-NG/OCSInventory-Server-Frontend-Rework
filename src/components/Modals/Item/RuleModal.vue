@@ -37,6 +37,8 @@
 			:title="(!update) ? $t('rule.addrule') : $t('rule.editrule')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -168,6 +170,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "RuleModal",
 	props: {
@@ -203,6 +207,7 @@ export default {
 			
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("rule"),
 		}
 	},
 	watch: {
