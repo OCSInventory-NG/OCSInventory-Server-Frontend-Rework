@@ -39,6 +39,8 @@
 			:title="(!update) ? $t('template.addsection') : $t('template.editsection')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -281,6 +283,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "SectionModal",
 	props: {
@@ -363,6 +367,7 @@ export default {
 			
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("section"),
 		}
 	},
 	watch: {

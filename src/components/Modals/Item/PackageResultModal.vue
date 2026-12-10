@@ -22,6 +22,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="xl"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -108,6 +110,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="lg"
+			@shown="emptySelectionTelemetry.onShown"
+			@hide="emptySelectionTelemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -135,6 +139,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -159,6 +164,8 @@ export default {
 			isbusy: true,
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("package_result"),
+			emptySelectionTelemetry: modalTelemetry("package_result_empty_selection"),
 		}
 	},
 	computed: {

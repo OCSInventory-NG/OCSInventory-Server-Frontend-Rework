@@ -23,6 +23,8 @@
 			:title="$t('template.create_revision')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -96,6 +98,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -117,6 +120,7 @@ export default {
 			label: "",
 
 			loadingcreate: false,
+			telemetry: modalTelemetry("template_create_version"),
 		}
 	},
 	computed: {

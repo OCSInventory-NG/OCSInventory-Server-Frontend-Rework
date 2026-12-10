@@ -53,6 +53,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="lg"
+			@shown="useTelemetry.onShown"
+			@hide="useTelemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -101,6 +103,8 @@
 			:title="(!update) ? $t('search.savemysearch') : $t('search.editsavesearch')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -283,6 +287,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "SaveSearchModal",
 	props: {
@@ -327,6 +333,8 @@ export default {
 			isbusy: true,
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("save_search"),
+			useTelemetry: modalTelemetry("save_search_use"),
 		}
 	},
 	watch: {

@@ -18,6 +18,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="lg"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -133,6 +135,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "SectionsActivationModal",
 	props: {
@@ -156,6 +160,7 @@ export default {
 
 			loading: true,
 			loadingupdate: false,
+			telemetry: modalTelemetry("sections_activation"),
 		}
 	},
 	watch: {

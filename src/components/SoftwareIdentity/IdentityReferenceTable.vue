@@ -81,6 +81,8 @@
 			:title="editing ? $t('generic.update') : $t('generic.add')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<div
 				v-if="formError"
@@ -153,6 +155,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 import { apiErrorMessage, asList, formatDateTime, formatDay } from "@/utils/security"
 
@@ -199,6 +202,7 @@ export default {
 			form: {},
 			formError: null,
 			saving: false,
+			telemetry: modalTelemetry("identity_reference_table_form"),
 		}
 	},
 	computed: {

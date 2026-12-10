@@ -18,6 +18,8 @@
 			hide-footer
 			size="md"
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -82,6 +84,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: 'ExportTemplateModal',
 	props: {
@@ -98,6 +102,7 @@ export default {
 			templatetoexport: [],
 			
 			loadingexport: false,
+			telemetry: modalTelemetry("export_template"),
 		}
 	},
 	watch: {

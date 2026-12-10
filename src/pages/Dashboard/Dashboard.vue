@@ -213,10 +213,13 @@
 						<!-- Create / edit form -->
 						<b-modal
 							id="dashboardmodal"
+							ref="layoutForm"
 							v-model="formmodal"
 							hide-footer
 							modal-class="custom-modal"
 							size="lg"
+							@shown="formTelemetry.onShown"
+							@hide="formTelemetry.onHide"
 						>
 							<template #header="{ close }">
 								<h5 class="modal-title">
@@ -335,7 +338,7 @@
 										<b-button
 											variant="outline-secondary"
 											class="ms-2"
-											@click="formmodal = false"
+											@click="$refs.layoutForm.hide('cancel')"
 										>
 											{{ $t('generic.cancel') }}
 										</b-button>
@@ -351,6 +354,8 @@
 							:title="$t('dashboard.delete')"
 							hide-footer
 							size="sm"
+							@shown="deleteTelemetry.onShown"
+							@hide="deleteTelemetry.onHide"
 						>
 							<Alert
 								v-if="deleteerror"
@@ -382,7 +387,7 @@
 </template>
 
 <script>
-import { trackAction } from "@/telemetry"
+import { modalTelemetry, trackAction } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -431,6 +436,8 @@ export default {
 			loadingsave: false,
 			loading: true,
 			loadingchart: false,
+			formTelemetry: modalTelemetry("dashboard_form"),
+			deleteTelemetry: modalTelemetry("dashboard_delete"),
 		}
 	},
 	computed: {

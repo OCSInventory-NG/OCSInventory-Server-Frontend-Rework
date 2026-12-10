@@ -61,10 +61,13 @@
 		<!-- Create / edit form -->
 		<b-modal
 			id="columnlayoutmodal"
+			ref="layoutForm"
 			v-model="formmodal"
 			hide-footer
 			modal-class="custom-modal"
 			size="lg"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -202,7 +205,7 @@
 						<b-button
 							variant="outline-secondary"
 							class="ms-2"
-							@click="formmodal = false"
+							@click="$refs.layoutForm.hide('cancel')"
 						>
 							{{ $t('generic.cancel') }}
 						</b-button>
@@ -218,6 +221,8 @@
 			:title="$t('columnlayout.delete')"
 			hide-footer
 			size="sm"
+			@shown="deleteTelemetry.onShown"
+			@hide="deleteTelemetry.onHide"
 		>
 			<Alert
 				v-if="deleteerror"
@@ -245,6 +250,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 // layout ids start at 1, vue-select would take null for an empty selection
@@ -289,6 +295,8 @@ export default {
 			loadingdelete: false,
 			deleteerror: false,
 			deleteerrormsg: null,
+			telemetry: modalTelemetry("column_layout"),
+			deleteTelemetry: modalTelemetry("column_layout_delete"),
 		}
 	},
 

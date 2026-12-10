@@ -9,6 +9,8 @@
 		@update:model-value="$emit('update:modelValue', $event)"
 		@show="reset"
 		@ok.prevent="validate"
+		@shown="telemetry.onShown"
+		@hide="telemetry.onHide"
 	>
 		<template v-if="software">
 			<!-- the software being identified -->
@@ -108,6 +110,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { cpeLabel } from "@/utils/security"
 
 // Choice of the product of one software: a candidate, another product of the
@@ -129,6 +132,7 @@ export default {
 			searchTimer: null,
 			saving: false,
 			errormsg: null,
+			telemetry: modalTelemetry("identity_decision"),
 		}
 	},
 	computed: {

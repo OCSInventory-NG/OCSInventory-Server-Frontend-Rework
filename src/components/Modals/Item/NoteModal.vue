@@ -16,6 +16,8 @@
 			:title="$t('note.edit')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<Alert
 				v-if="createerror || errored"
@@ -63,6 +65,8 @@
 			:title="$t('note.create')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<Alert
 				v-if="createerror || errored"
@@ -107,6 +111,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "NoteModal",
 
@@ -131,6 +137,7 @@ export default {
 			createerrormsg: null,
 			createwithsuccess: false,
 			creator: null,
+			telemetry: modalTelemetry("note"),
 		}
 	},
 

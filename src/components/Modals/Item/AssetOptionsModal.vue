@@ -27,6 +27,8 @@
 			:disabled="viewOnly"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -159,6 +161,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -190,6 +193,7 @@ export default {
 			
 			loading: false,
 			loadingcreate: false,
+			telemetry: modalTelemetry("asset_options"),
 		}
 	},
 	computed: {

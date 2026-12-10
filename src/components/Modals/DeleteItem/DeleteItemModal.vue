@@ -19,6 +19,8 @@
 			hide-footer
 			modal-class="modal"
 			size="sm"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -105,6 +107,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: 'DeleteItemModal',
 	props: {
@@ -139,6 +143,7 @@ export default {
 			text: null,
 			
 			loadingdelete: false,
+			telemetry: modalTelemetry("delete_item"),
 		}
 	},
 	watch: {

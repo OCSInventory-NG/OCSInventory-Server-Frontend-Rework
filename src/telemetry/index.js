@@ -8,8 +8,18 @@ const LOADING = "loading"
 const ACTIVE = "active"
 const OFF = "off"
 
-// closed lists of the telemetry signals contract 1.1.0, each action type with the targets it takes
-const MODALS = ["rule"]
+// closed lists of the telemetry signals contract 1.2.0, each action type with the targets it takes
+const MODALS = [
+	"accountinfo", "action_list", "action_rule", "asset_group", "asset_options", "automation", "category",
+	"column_layout", "column_layout_delete", "compliance_rule", "compliance_type", "dashboard_delete", "dashboard_form",
+	"delete_item", "do_all_actions_item", "duplicate", "eol_mapping", "exclusion", "export", "export_template",
+	"extension", "field", "general_confirm", "group", "identity_decision", "identity_reference_table_form",
+	"import_template", "ldap", "mapping", "mass_processing", "mass_processing_empty_selection", "netdevice", "network",
+	"network_group", "note", "package", "package_result", "package_result_empty_selection", "rule", "save_search",
+	"save_search_use", "section", "sections_activation", "snmp", "snmp_scanner", "snmp_template", "software_mapping",
+	"template", "template_create_version", "template_history", "template_history_rollback", "template_version_diff",
+	"template_version_preview", "user", "user_group_assignments", "virtual_col", "windows_build_mapping",
+]
 const ACTION_TARGETS = {
 	search: ["datatable", "multisearch"],
 	export_csv: ["selection", "page", "all"],

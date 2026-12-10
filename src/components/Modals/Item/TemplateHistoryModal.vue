@@ -18,6 +18,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="lg"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -117,6 +119,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="sm"
+			@shown="rollbackTelemetry.onShown"
+			@hide="rollbackTelemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -182,6 +186,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -207,6 +212,8 @@ export default {
 			rollbacksuccess: false,
 			rollbackerror: false,
 			rollbackerrormsg: null,
+			telemetry: modalTelemetry("template_history"),
+			rollbackTelemetry: modalTelemetry("template_history_rollback"),
 		}
 	},
 	computed: {

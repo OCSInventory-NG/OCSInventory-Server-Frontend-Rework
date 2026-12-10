@@ -38,6 +38,8 @@
 			:title="(!update) ? $t('compliance.add_windows_build') : $t('compliance.edit_windows_build')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -138,6 +140,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "WindowsBuildMappingModal",
 	props: {
@@ -162,6 +166,7 @@ export default {
 
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("windows_build_mapping"),
 		}
 	},
 	watch: {

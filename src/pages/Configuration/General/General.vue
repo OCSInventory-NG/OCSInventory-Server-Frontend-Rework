@@ -113,6 +113,8 @@
 							:ok-title="$t('generic.save')"
 							:cancel-title="$t('generic.cancel')"
 							@ok="save"
+							@shown="telemetry.onShown"
+							@hide="telemetry.onHide"
 						>
 							<p
 								v-for="message in confirmMessages"
@@ -129,6 +131,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -159,6 +162,7 @@ export default {
 			confirmMessages: [],
 
 			loading: true,
+			telemetry: modalTelemetry("general_confirm"),
 		}
 	},
 	watch: {

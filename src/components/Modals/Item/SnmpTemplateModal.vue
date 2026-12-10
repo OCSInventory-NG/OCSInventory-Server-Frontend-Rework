@@ -37,6 +37,8 @@
 			:title="(!update) ? $t('network.addsnmptemplate') : $t('network.editsnmptemplate')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -117,6 +119,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "SnmpTemplateModal",
 	props: {
@@ -142,6 +146,7 @@ export default {
 			
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("snmp_template"),
 		}
 	},
 	watch: {

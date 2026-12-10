@@ -37,6 +37,8 @@
 			:title="(!update) ? $t('accountinfo.addaccountinfo') : $t('accountinfo.editaccountinfo')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -169,6 +171,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "AccountinfoModal",
 	props: {
@@ -205,6 +209,7 @@ export default {
 			
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("accountinfo"),
 		}
 	},
 	watch: {

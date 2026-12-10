@@ -37,6 +37,8 @@
 			:title="(!update) ? $t('assetgroup.saveasgroup') : $t('assetgroup.editassetgroup')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -245,6 +247,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 
 export default {
@@ -301,6 +304,7 @@ export default {
 			
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("asset_group"),
 		}
 	},
 	computed: {

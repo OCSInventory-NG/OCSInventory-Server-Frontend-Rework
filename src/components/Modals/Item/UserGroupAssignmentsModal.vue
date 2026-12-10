@@ -17,6 +17,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="xl"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -85,6 +87,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "UserGroupAssignmentsModal",
 	props: {
@@ -103,7 +107,8 @@ export default {
 				{ key: "group_name", label: this.$t("user.group_assignment_group") },
 				{ key: "source", label: this.$t("user.group_assignment_method") },
 				{ key: "source_name", label: this.$t("user.group_assignment_source") },
-			]
+			],
+			telemetry: modalTelemetry("user_group_assignments")
 		}
 	},
 	methods: {

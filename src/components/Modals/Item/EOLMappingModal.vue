@@ -38,6 +38,8 @@
 			:title="(!update) ? $t('compliance.add_eol_mapping') : $t('compliance.edit_eol_mapping')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -151,6 +153,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "EOLMappingModal",
 	props: {
@@ -176,6 +180,7 @@ export default {
 
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("eol_mapping"),
 		}
 	},
 	watch: {

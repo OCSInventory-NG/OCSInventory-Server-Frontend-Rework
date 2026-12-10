@@ -1618,6 +1618,7 @@ export default {
 			link.click()
 			link.remove()
 			URL.revokeObjectURL(url)
+			trackAction("export_csv", { target: scope })
 		},
 		attributePackage() {
 			this.$emit('attributePackage', this.selected)

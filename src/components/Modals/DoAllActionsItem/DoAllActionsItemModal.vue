@@ -17,6 +17,8 @@
 			:title="$t(translationkey+titlevalue)"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -131,6 +133,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: 'DoAllActionsItemModal',
 	props: {
@@ -161,6 +165,7 @@ export default {
 			
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("do_all_actions_item"),
 		}
 	},
 	computed: {

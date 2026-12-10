@@ -37,6 +37,8 @@
 			:title="(!update) ? $t('software.addsoftwaremapping') : $t('software.editsoftwaremapping')"
 			hide-footer
 			modal-class="custom-modal"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -244,6 +246,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 const PACKAGE_FIELDS = ["architecture", "package_format", "source_package", "source_version", "package_origin"]
 const MACHINE_FIELDS = ["os_id", "os_like", "os_release", "os_codename", "running_kernel"]
 
@@ -299,6 +303,7 @@ export default {
 			
 			loading: true,
 			loadingcreate: false,
+			telemetry: modalTelemetry("software_mapping"),
 		}
 	},
 	watch: {

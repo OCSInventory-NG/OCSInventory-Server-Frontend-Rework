@@ -6,6 +6,8 @@
 		modal-class="custom-modal"
 		@update:model-value="$emit('update:modelValue', $event)"
 		@show="reset"
+		@shown="telemetry.onShown"
+		@hide="telemetry.onHide"
 	>
 		<template #header="{ close }">
 			<h5 class="modal-title">
@@ -129,6 +131,7 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
 import { apiErrorMessage, asList } from "@/utils/security"
 
 // datetime-local wants the local time, without seconds nor zone
@@ -158,6 +161,7 @@ export default {
 			groups: [],
 			saving: false,
 			errormsg: null,
+			telemetry: modalTelemetry("exclusion"),
 		}
 	},
 	computed: {

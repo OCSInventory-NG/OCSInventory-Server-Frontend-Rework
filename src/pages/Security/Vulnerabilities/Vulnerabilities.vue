@@ -149,6 +149,7 @@
 </template>
 
 <script>
+import { trackAction } from "@/telemetry"
 import { hasPermission } from "@/utils/permissions"
 import {
 	FAMILIES, LEVELS, LEVEL_COLORS, PRIORITY_CRITERIA,
@@ -477,6 +478,7 @@ export default {
 			link.click()
 			link.remove()
 			URL.revokeObjectURL(url)
+			trackAction("export_csv", { target: scope })
 		},
 
 		async exportAll() {
@@ -485,6 +487,7 @@ export default {
 				const data = await this.$api.generic.get("vulnerabilities/", this.params(false))
 				this.exportRows({ scope: "all", rows: asList(data) })
 			} catch (e) {
+				trackAction("export_csv", { target: "all", result: "error" })
 				this.errormsg = apiErrorMessage(e)
 				this.errored = true
 			}

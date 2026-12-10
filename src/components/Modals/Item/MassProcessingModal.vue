@@ -22,6 +22,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="xl"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -53,6 +55,8 @@
 			hide-footer
 			modal-class="custom-modal"
 			size="lg"
+			@shown="emptySelectionTelemetry.onShown"
+			@hide="emptySelectionTelemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -80,6 +84,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "MassProcessingModal",
 	props: {
@@ -98,6 +104,8 @@ export default {
 			massprocessingmodal: false,
 			
 			loadingcreate: false,
+			telemetry: modalTelemetry("mass_processing"),
+			emptySelectionTelemetry: modalTelemetry("mass_processing_empty_selection"),
 		}
 	},
 	watch: {

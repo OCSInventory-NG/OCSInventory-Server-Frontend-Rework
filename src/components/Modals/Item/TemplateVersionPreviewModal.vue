@@ -18,6 +18,8 @@
 			lazy
 			modal-class="custom-modal"
 			size="xl"
+			@shown="telemetry.onShown"
+			@hide="telemetry.onHide"
 		>
 			<template #header="{ close }">
 				<h5 class="modal-title">
@@ -115,6 +117,8 @@
 </template>
 
 <script>
+import { modalTelemetry } from "@/telemetry"
+
 export default {
 	name: "TemplateVersionPreviewModal",
 	props: {
@@ -129,7 +133,8 @@ export default {
 			errored: false,
 			errormsg: null,
 
-			snapshot: {}
+			snapshot: {},
+			telemetry: modalTelemetry("template_version_preview")
 		}
 	},
 	methods: {

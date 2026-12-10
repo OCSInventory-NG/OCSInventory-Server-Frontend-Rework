@@ -25,6 +25,7 @@
 </template>
 
 <script>
+import { trackAction } from "@/telemetry"
 import { apiErrorMessage, asList } from "@/utils/security"
 
 // A machine's exposures, open or closed, paged, sorted and searched by the server
@@ -105,6 +106,7 @@ export default {
 				const data = await this.$api.generic.get("vulnerability_exposures/", this.params(false))
 				this.$refs.table.exportAll(asList(data))
 			} catch (e) {
+				trackAction("export_csv", { target: "all", result: "error" })
 				this.errormsg = apiErrorMessage(e)
 				this.errored = true
 			}

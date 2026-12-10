@@ -452,7 +452,7 @@ describe("actions", () => {
 		["a search term as target", "search", { target: "secret-test" }],
 		["a missing target", "export_csv", {}],
 		["a target on a type that takes none", "detail_reload", { target: "rule" }],
-		["a modal outside the contract", "modal_open", { target: "column_layout" }],
+		["a modal outside the contract", "modal_open", { target: "not_a_window" }],
 		["a bad result", "dashboard_save", { result: "maybe" }],
 	])("drops %s with a warning", async (_, type, options) => {
 		const tab = createTab()
@@ -518,7 +518,7 @@ describe("modalTelemetry", () => {
 	it("drops a modal outside the contract", async () => {
 		const tab = createTab()
 		await tab.navigate(DASHBOARD)
-		const { onShown, onHide } = modalTelemetry("column_layout")
+		const { onShown, onHide } = modalTelemetry("not_a_window")
 
 		onShown()
 		onHide({ trigger: "close" })
