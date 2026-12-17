@@ -189,7 +189,7 @@ export default {
 			if (!index.version) {
 				return this.$t("software_identity.no_index")
 			}
-			return `${new Date(index.source_date).toLocaleString()} (${Number(index.product_count).toLocaleString()} ${this.$t("software_identity.products")})`
+			return `${new Date(index.source_date).toLocaleString()} (${Number(index.product_count).toLocaleString()} ${this.$t("software_identity.products", Number(index.product_count))})`
 		},
 		tiles() {
 			return [
