@@ -111,7 +111,7 @@
 				v-if="compactheader"
 				class="toolbar-count mb-0"
 			>
-				{{ totalRows }} {{ $t('generic.result') }}
+				{{ totalRows }} {{ $t('generic.result', totalRows) }}
 			</p>
 
 			<!-- How the table is displayed -->
@@ -224,7 +224,7 @@
 			v-if="!compactheader"
 			align="center"
 		>
-			<p>{{ totalRows }} {{ $t('generic.result') }}</p>
+			<p>{{ totalRows }} {{ $t('generic.result', totalRows) }}</p>
 		</div>
 
 		<!-- Datatable -->
