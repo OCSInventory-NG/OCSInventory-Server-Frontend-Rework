@@ -128,7 +128,7 @@
 										v-if="values.length"
 										v-show="!isOpen"
 										class="multiselect__single"
-									>{{ values.length }} {{ $t('generic.selectedoptions') }}
+									>{{ values.length }} {{ $t('generic.selectedoptions', values.length) }}
 									</span>
 								</template>
 							</multiselect>
