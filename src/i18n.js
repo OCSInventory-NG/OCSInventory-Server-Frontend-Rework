@@ -49,6 +49,17 @@ const i18n = createI18n({
 			}
 			return choice === 1 ? 0 : 1
 		},
+		// Russian cardinal forms: one, few and many.
+		ru: (choice, choicesLength) => {
+			if (choicesLength !== 3) return choice === 1 ? 0 : 1
+			const n = Math.abs(choice)
+			if (!Number.isInteger(n)) return 1
+			const lastDigit = n % 10
+			const lastTwoDigits = n % 100
+			if (lastDigit === 1 && lastTwoDigits !== 11) return 0
+			if (lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)) return 1
+			return 2
+		},
 	},
 	messages,
 	globalInjection: true,
